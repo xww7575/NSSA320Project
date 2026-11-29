@@ -1,0 +1,25 @@
+---
+users:
+  - name: xwise
+    ssh_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIO+ogJwmgDJ8cTcTHeByyGll9Ryt0HvsBek6DOtLL1/X student@control.terrable.com" 
+    win_password: "Password1!"
+
+  - name: awise
+    ssh_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIO+ogJwmgDJ8cTcTHeByyGll9Ryt0HvsBek6DOtLL1/X student@control.terrable.com"
+    win_password: "Password1!"
+
+lin_dir: "/main/home"
+lin_dir_perms: "0755"
+
+win_dir: "C:\\HomeStart"
+
+lin_packages:
+  - git
+  - curl
+
+win_packages:
+  - git
+  - curl
+
+lin_env: "ENVIRONMENT_VARIABLE_LINUX"
+win_env: "ENVIRONMENT_VARIABLE_WINDOWS"

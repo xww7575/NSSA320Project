@@ -1,0 +1,71 @@
+---
+- name: Linux Set Up
+  hosts: linux
+  become: true
+  tasks:
+    - name: Package Verification
+      ansible.builtin.package:
+        name: "{{ lin_packages }}"
+        state: present
+    
+    - name: Create New User
+      ansible.builtin.user:
+        name: "{{ item.name }}"
+        create_home: true
+        state: present
+      loop: "{{ users }}"
+    
+    - name: Add SSH Key
+      ansible.posix.authorized_key:
+        user: "{{ item.name }}"
+        key: "{{ item.ssh_key }}"
+        path: "/home/{{ item.name }}/.ssh/authorized_keys"
+        state: present
+      loop: "{{ users }}"
+
+    - name: Make Directories
+      ansible.builtin.file:
+        path: "{{ lin_dir }}/{{ item.name }}"
+        state: directory
+        owner: "{{ item.name }}"
+        mode: "{{ lin_dir_perms }}"
+      loop: "{{ users }}"
+    
+    - name: Make Environment Variable
+      ansible.builtin.lineinfile:
+        path: "/home/{{ item.name }}/.bashrc"
+        line: "export {{ lin_env }}={{ item.name }}"
+        create: true
+        owner: "{{ item.name }}"
+        mode: "0644"
+      loop: "{{ users }}"
+
+- name: Windows Set Up
+  hosts: windows
+  tasks:
+    - name: Package Verification
+      chocolatey.chocolatey.win_chocolatey:
+        name: "{{ win_packages }}"
+        state: present
+
+    - name: Create New User
+      ansible.windows.win_user:
+        name: "{{ item.name }}"
+        password: "{{ item.win_password }}"
+        state: present
+      loop: "{{ users }}"
+
+    - name: Make Directories
+      ansible.windows.win_file:
+        path: "{{ win_dir }}\\{{ item.name }}"
+        state: directory
+      loop: "{{ users }}"
+
+    - name: Make Environment Variable
+      ansible.windows.win_environment:
+        name: "{{ win_env }}_{{ item.name | upper }}"
+        value: "{{ item.name }}"
+        level: machine
+        state: present
+      loop: "{{ users }}"
+
