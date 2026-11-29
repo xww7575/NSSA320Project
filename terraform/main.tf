@@ -69,6 +69,7 @@ resource "azurerm_public_ip" "pip" {
   resource_group_name = azurerm_resource_group.rg.name
   allocation_method   = "Static"
   sku                 = "Standard"
+  domain_name_label   = "linuxusr"
 }
 
 # Windows VM
@@ -78,6 +79,7 @@ resource "azurerm_public_ip" "pip_win" {
   resource_group_name = azurerm_resource_group.rg.name
   allocation_method   = "Static"
   sku                 = "Standard"
+  domain_name_label   = "winusr"
 }
 
 
@@ -198,4 +200,12 @@ output "windows_rdp_address" {
 
 output "windows_winrm_test" {
   value = "Enter-PSSession -ComputerName ${azurerm_public_ip.pip_win.ip_address} -Port 5986 -UseSSL -Credential azureuser -SessionOption (New-PSSessionOption -SkipCACheck -SkipCNCheck)"
+}
+
+output "linux_fqdn" {
+  value = azurerm_public_ip.pip.fqdn
+}
+
+output "windows_fqdn" {
+  value = azurerm_public_ip.pip_win.fqdn
 }
