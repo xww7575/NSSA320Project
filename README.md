@@ -1,4 +1,3 @@
-# NSSA320Project - Cross-Platform IT Onboarding
 # NSSA320Project – Cross-Platform IT Onboarding
 
 Automated onboarding of a new employee or developer across **Linux and Windows**.
