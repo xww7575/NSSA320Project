@@ -33,7 +33,7 @@ resource "azurerm_network_security_group" "nsg" {
     protocol                   = "Tcp"
     source_port_range          = "*"
     destination_port_range     = "22"
-    source_address_prefix      = "*"
+    source_address_prefix      = var.admin_source_ip
     destination_address_prefix = "*"
   }
 
@@ -45,7 +45,7 @@ resource "azurerm_network_security_group" "nsg" {
     protocol                   = "Tcp"
     source_port_range          = "*"
     destination_port_range     = "3389"
-    source_address_prefix      = "*"
+    source_address_prefix      = var.admin_source_ip
     destination_address_prefix = "*"
   }
 
@@ -57,7 +57,7 @@ resource "azurerm_network_security_group" "nsg" {
     protocol                   = "Tcp"
     source_port_range          = "*"
     destination_port_range     = "5986"
-    source_address_prefix      = "*"
+    source_address_prefix      = var.admin_source_ip
     destination_address_prefix = "*"
   }
 }
@@ -187,6 +187,26 @@ resource "azurerm_virtual_machine_extension" "winrm" {
   settings = jsonencode({
     commandToExecute = "powershell -ExecutionPolicy Unrestricted -Command \"Enable-PSRemoting -Force -SkipNetworkProfileCheck; $cert = New-SelfSignedCertificate -DnsName $env:COMPUTERNAME -CertStoreLocation Cert:\\LocalMachine\\My; Get-ChildItem WSMan:\\LocalHost\\Listener | Where-Object { $_.Keys -contains 'Transport=HTTPS' } | Remove-Item -Recurse -Force; New-Item -Path WSMan:\\LocalHost\\Listener -Transport HTTPS -Address * -CertificateThumbPrint $cert.Thumbprint -Force; New-NetFirewallRule -DisplayName 'WinRM HTTPS' -Direction Inbound -LocalPort 5986 -Protocol TCP -Action Allow\""
   })
+}
+
+# ---------- ANSIBLE INVENTORY --------
+resource "local_file" "ansible_inventory" {
+  filename        = var.inventory_path
+  file_permission = "0600"
+
+  content = templatefile("${path.module}/inventory.tpl", {
+    linux_name       = "vm-${var.user_id}"
+    linux_fqdn       = azurerm_public_ip.pip.fqdn
+    windows_name     = "win11-${var.user_id}"
+    windows_fqdn     = azurerm_public_ip.pip_win.fqdn
+    windows_user     = "azureuser"
+    windows_password = var.admin_password
+  })
+
+  depends_on = [
+    azurerm_linux_virtual_machine.vm,
+    azurerm_virtual_machine_extension.winrm
+  ]
 }
 
 # ---------- OUTPUTS ----------

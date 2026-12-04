@@ -18,3 +18,13 @@ variable "win_vm_size" {
   type    = string
   default = "Standard_B4s_v2"
 }
+
+variable "inventory_path" {
+  type    = string
+  default = "/home/student/ITOnboardingRepo/NSSA320Project/ansible/inventory.ini"
+}
+
+variable "admin_source_ip" {
+  description = "Public IPs allowed to manage the VMs"
+  type        = string
+}
